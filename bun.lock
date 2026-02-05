@@ -12,6 +12,7 @@
       },
       "devDependencies": {
         "@j178/prek": "^0.3.1",
+        "@sury/sury": "npm:@jsr/sury__sury@^11.0.0-alpha.4",
         "@tsconfig/node24": "^24.0.4",
         "@types/node": "^24.10.9",
         "@vitejs/plugin-vue": "^6.0.3",
@@ -213,6 +214,8 @@
     "@rollup/rollup-win32-x64-gnu": ["@rollup/rollup-win32-x64-gnu@4.57.1", "", { "os": "win32", "cpu": "x64" }, "sha512-VMBH2eOOaKGtIJYleXsi2B8CPVADrh+TyNxJ4mWPnKfLB/DBUmzW+5m1xUrcwWoMfSLagIRpjUFeW5CO5hyciQ=="],
 
     "@rollup/rollup-win32-x64-msvc": ["@rollup/rollup-win32-x64-msvc@4.57.1", "", { "os": "win32", "cpu": "x64" }, "sha512-mxRFDdHIWRxg3UfIIAwCm6NzvxG0jDX/wBN6KsQFTvKFqqg9vTrWUE68qEjHt19A5wwx5X5aUi2zuZT7YR0jrA=="],
+
+    "@sury/sury": ["@jsr/sury__sury@11.0.0-alpha.4", "https://npm.jsr.io/~/11/@jsr/sury__sury/11.0.0-alpha.4.tgz", {}, "sha512-UcONTNts5O3TCyw0H2ygDx6Z0FavkcEpBEwfG1oJAeysJ9iVtmncAPU9Nt7WvnHQMh9mLsLWS68L8Fx4ulmX4A=="],
 
     "@tsconfig/node24": ["@tsconfig/node24@24.0.4", "", {}, "sha512-2A933l5P5oCbv6qSxHs7ckKwobs8BDAe9SJ/Xr2Hy+nDlwmLE1GhFh/g/vXGRZWgxBg9nX/5piDtHR9Dkw/XuA=="],
 

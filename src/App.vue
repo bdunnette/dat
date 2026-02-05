@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import PouchDB from 'pouchdb'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
+import PouchDB from "pouchdb";
 
 // Solve the constructor/ESM mismatch
 const db = new ((PouchDB as any).default || PouchDB)("derby_attendance");
@@ -21,14 +21,14 @@ interface Coach {
 }
 
 interface Skater {
-  id: number
-  derbyName: string
-  number: string
-  joinDate: string
-  guardianName: string
-  guardianPhone: string
-  active?: boolean
-  history?: SkaterHistoryItem[]
+  id: number;
+  derbyName: string;
+  number: string;
+  joinDate: string;
+  guardianName: string;
+  guardianPhone: string;
+  active?: boolean;
+  history?: SkaterHistoryItem[];
 }
 
 interface Session {
@@ -211,38 +211,42 @@ const sessions = ref<Session[]>([
   },
 ]);
 
-const activeView = ref<'dashboard' | 'roster' | 'attendance' | 'settings'>('dashboard')
-const showAddPersonModal = ref<'skater' | 'coach' | null>(null)
-const editingSkater = ref<Skater | null>(null)
-const editingCoach = ref<Coach | null>(null)
-const showNewSessionModal = ref(false)
-const isCheckInMode = ref(false)
-const couchDbUrl = ref('')
-const syncStatus = ref<'disconnected' | 'syncing' | 'paused' | 'error'>('disconnected')
-const syncError = ref('')
-let syncHandler: any = null
-let remoteDB: any = null
-const getToday = () => new Date().toISOString().slice(0, 10)
+const activeView = ref<"dashboard" | "roster" | "attendance" | "settings">(
+  "dashboard",
+);
+const showAddPersonModal = ref<"skater" | "coach" | null>(null);
+const editingSkater = ref<Skater | null>(null);
+const editingCoach = ref<Coach | null>(null);
+const showNewSessionModal = ref(false);
+const isCheckInMode = ref(false);
+const couchDbUrl = ref("");
+const syncStatus = ref<"disconnected" | "syncing" | "paused" | "error">(
+  "disconnected",
+);
+const syncError = ref("");
+let syncHandler: any = null;
+let remoteDB: any = null;
+const getToday = () => new Date().toISOString().slice(0, 10);
 
 // Forms
 const newSkater = ref<Omit<Skater, "id">>({
   derbyName: "",
   number: "",
   joinDate: getToday(),
-  guardianName: '',
-  guardianPhone: '',
-  active: true
-})
+  guardianName: "",
+  guardianPhone: "",
+  active: true,
+});
 
 const editSkaterForm = ref<Skater>({
   id: 0,
   derbyName: "",
   number: "",
   joinDate: getToday(),
-  guardianName: '',
-  guardianPhone: '',
-  active: true
-})
+  guardianName: "",
+  guardianPhone: "",
+  active: true,
+});
 
 const newCoach = ref<Omit<Coach, "id">>({
   name: "",
@@ -266,10 +270,18 @@ const sessionDate = ref(getToday());
 const sessionNotes = ref("");
 
 // Computed
-const nextSkaterId = computed(() => Math.max(0, ...skaters.value.map(s => s.id)) + 1)
-const activeSkaters = computed(() => skaters.value.filter(s => s.active !== false))
-const nextCoachId = computed(() => Math.max(0, ...coaches.value.map(c => c.id)) + 1)
-const nextSessionId = computed(() => Math.max(0, ...sessions.value.map(s => s.id)) + 1)
+const nextSkaterId = computed(
+  () => Math.max(0, ...skaters.value.map((s) => s.id)) + 1,
+);
+const activeSkaters = computed(() =>
+  skaters.value.filter((s) => s.active !== false),
+);
+const nextCoachId = computed(
+  () => Math.max(0, ...coaches.value.map((c) => c.id)) + 1,
+);
+const nextSessionId = computed(
+  () => Math.max(0, ...sessions.value.map((s) => s.id)) + 1,
+);
 
 const recentSessions = computed(() => {
   return [...sessions.value].sort(
@@ -282,10 +294,10 @@ const latestSession = computed(() => recentSessions.value[0] || null);
 // Persistence Logic
 async function loadData() {
   try {
-    const result = await db.get('app_state') as any
-    skaters.value = result.skaters || []
-    coaches.value = result.coaches || []
-    sessions.value = result.sessions || []
+    const result = (await db.get("app_state")) as any;
+    skaters.value = result.skaters || [];
+    coaches.value = result.coaches || [];
+    sessions.value = result.sessions || [];
     // Do not load couchDbUrl to avoid exposing stored credentials
   } catch (err: any) {
     if (err.status !== 404) console.error("Load failed:", err);
@@ -294,53 +306,57 @@ async function loadData() {
 
 function setupSync() {
   if (syncHandler) {
-    syncHandler.cancel()
-    syncHandler = null
+    syncHandler.cancel();
+    syncHandler = null;
   }
   if (remoteDB) {
-    remoteDB.close()
-    remoteDB = null
+    remoteDB.close();
+    remoteDB = null;
   }
 
   if (!couchDbUrl.value) {
-    syncStatus.value = 'disconnected'
-    return
+    syncStatus.value = "disconnected";
+    return;
   }
 
   try {
-    remoteDB = new ( (PouchDB as any).default || PouchDB )(couchDbUrl.value)
-    syncStatus.value = 'syncing'
-    syncHandler = db.sync(remoteDB, {
-      live: true,
-      retry: true
-    })
-    .on('change', (info: any) => {
-      if (info.direction === 'pull') {
-        const docs = info.change && info.change.docs
-        if (Array.isArray(docs) && docs.some((doc: any) => doc && doc._id === 'app_state')) {
-          loadData()
+    remoteDB = new ((PouchDB as any).default || PouchDB)(couchDbUrl.value);
+    syncStatus.value = "syncing";
+    syncHandler = db
+      .sync(remoteDB, {
+        live: true,
+        retry: true,
+      })
+      .on("change", (info: any) => {
+        if (info.direction === "pull") {
+          const docs = info.change && info.change.docs;
+          if (
+            Array.isArray(docs) &&
+            docs.some((doc: any) => doc && doc._id === "app_state")
+          ) {
+            loadData();
+          }
         }
-      }
-    })
-    .on('paused', () => {
-      syncStatus.value = 'paused'
-    })
-    .on('active', () => {
-      syncStatus.value = 'syncing'
-    })
-    .on('error', (err: any) => {
-      syncStatus.value = 'error'
-      syncError.value = err.message || 'Sync connection failed'
-      console.error('Sync error:', err)
-    })
-    .on('denied', (err: any) => {
-      syncStatus.value = 'error'
-      syncError.value = 'Permission denied'
-      console.error('Sync denied:', err)
-    })
+      })
+      .on("paused", () => {
+        syncStatus.value = "paused";
+      })
+      .on("active", () => {
+        syncStatus.value = "syncing";
+      })
+      .on("error", (err: any) => {
+        syncStatus.value = "error";
+        syncError.value = err.message || "Sync connection failed";
+        console.error("Sync error:", err);
+      })
+      .on("denied", (err: any) => {
+        syncStatus.value = "error";
+        syncError.value = "Permission denied";
+        console.error("Sync denied:", err);
+      });
   } catch (err: any) {
-    syncStatus.value = 'error'
-    syncError.value = err.message
+    syncStatus.value = "error";
+    syncError.value = err.message;
   }
 }
 
@@ -353,42 +369,53 @@ async function persistData() {
       if (err.status === 404) doc = { _id: "app_state" };
       else throw err;
     }
-    doc.skaters = JSON.parse(JSON.stringify(skaters.value))
-    doc.coaches = JSON.parse(JSON.stringify(coaches.value))
-    doc.sessions = JSON.parse(JSON.stringify(sessions.value))
+    doc.skaters = JSON.parse(JSON.stringify(skaters.value));
+    doc.coaches = JSON.parse(JSON.stringify(coaches.value));
+    doc.sessions = JSON.parse(JSON.stringify(sessions.value));
     // Intentionally do not persist couchDbUrl to avoid storing credentials in plaintext
-    await db.put(doc)
+    await db.put(doc);
   } catch (err) {
     console.error("Save failed:", err);
   }
 }
 
 onMounted(async () => {
-  await loadData()
+  await loadData();
   if (couchDbUrl.value) {
-    setupSync()
+    setupSync();
   }
-})
+});
 
 onBeforeUnmount(() => {
   if (syncHandler) {
-    syncHandler.cancel()
+    syncHandler.cancel();
   }
   if (remoteDB) {
-    remoteDB.close()
+    remoteDB.close();
   }
-})
+});
 
-watch([skaters, coaches, sessions], () => {
-  persistData()
-}, { deep: true })
+watch(
+  [skaters, coaches, sessions],
+  () => {
+    persistData();
+  },
+  { deep: true },
+);
 
 // Methods
 function addSkater() {
-  if (!newSkater.value.derbyName) return
-  skaters.value.push({ id: nextSkaterId.value, ...newSkater.value })
-  newSkater.value = { derbyName: '', number: '', joinDate: getToday(), guardianName: '', guardianPhone: '', active: true }
-  showAddPersonModal.value = null
+  if (!newSkater.value.derbyName) return;
+  skaters.value.push({ id: nextSkaterId.value, ...newSkater.value });
+  newSkater.value = {
+    derbyName: "",
+    number: "",
+    joinDate: getToday(),
+    guardianName: "",
+    guardianPhone: "",
+    active: true,
+  };
+  showAddPersonModal.value = null;
 }
 
 function startEditSkater(skater: Skater) {
@@ -460,13 +487,15 @@ function removeCoach(id: number) {
 }
 
 function startNewSession() {
-  currentSkaterAttendance.value = {}
-  activeSkaters.value.forEach(s => currentSkaterAttendance.value[s.id] = false)
-  currentCoachAttendance.value = {}
-  coaches.value.forEach(c => currentCoachAttendance.value[c.id] = false)
-  sessionDate.value = getToday()
-  sessionNotes.value = ''
-  showNewSessionModal.value = true
+  currentSkaterAttendance.value = {};
+  activeSkaters.value.forEach(
+    (s) => (currentSkaterAttendance.value[s.id] = false),
+  );
+  currentCoachAttendance.value = {};
+  coaches.value.forEach((c) => (currentCoachAttendance.value[c.id] = false));
+  sessionDate.value = getToday();
+  sessionNotes.value = "";
+  showNewSessionModal.value = true;
 }
 
 function saveSession() {
@@ -506,17 +535,26 @@ function downloadCSV(csvContent: string, fileName: string) {
 }
 
 function exportSkatersToCSV() {
-  const headers = ['Derby Name', 'Number', 'Join Date', 'Guardian Name', 'Guardian Phone', 'Status']
-  const data = skaters.value.map(s => [
+  const headers = [
+    "Derby Name",
+    "Number",
+    "Join Date",
+    "Guardian Name",
+    "Guardian Phone",
+    "Status",
+  ];
+  const data = skaters.value.map((s) => [
     `"${s.derbyName}"`,
     `"${s.number}"`,
     s.joinDate,
     `"${s.guardianName}"`,
     `"${s.guardianPhone}"`,
-    s.active === false ? 'Inactive' : 'Active'
-  ])
-  const csv = [headers.join(','), ...data.map(row => row.join(','))].join('\n')
-  downloadCSV(csv, `junior-derby-roster-${getToday()}.csv`)
+    s.active === false ? "Inactive" : "Active",
+  ]);
+  const csv = [headers.join(","), ...data.map((row) => row.join(","))].join(
+    "\n",
+  );
+  downloadCSV(csv, `junior-derby-roster-${getToday()}.csv`);
 }
 
 function exportAttendanceToCSV() {
@@ -552,10 +590,30 @@ function exportAttendanceToCSV() {
 
       <!-- Navigation -->
       <nav v-if="!isCheckInMode" class="nav-tabs slide-in">
-        <button :class="['nav-tab', { active: activeView === 'dashboard' }]" @click="activeView = 'dashboard'">🏠 Public Dashboard</button>
-        <button :class="['nav-tab', { active: activeView === 'attendance' }]" @click="activeView = 'attendance'">📋 Attendance</button>
-        <button :class="['nav-tab', { active: activeView === 'roster' }]" @click="activeView = 'roster'">👥 Roster</button>
-        <button :class="['nav-tab', { active: activeView === 'settings' }]" @click="activeView = 'settings'">⚙️ Settings</button>
+        <button
+          :class="['nav-tab', { active: activeView === 'dashboard' }]"
+          @click="activeView = 'dashboard'"
+        >
+          🏠 Public Dashboard
+        </button>
+        <button
+          :class="['nav-tab', { active: activeView === 'attendance' }]"
+          @click="activeView = 'attendance'"
+        >
+          📋 Attendance
+        </button>
+        <button
+          :class="['nav-tab', { active: activeView === 'roster' }]"
+          @click="activeView = 'roster'"
+        >
+          👥 Roster
+        </button>
+        <button
+          :class="['nav-tab', { active: activeView === 'settings' }]"
+          @click="activeView = 'settings'"
+        >
+          ⚙️ Settings
+        </button>
       </nav>
 
       <div v-if="isCheckInMode" class="kiosk-banner fade-in">
@@ -656,9 +714,13 @@ function exportAttendanceToCSV() {
             <div v-if="latestSession" class="skater-attendance-grid">
               <template v-for="skater in activeSkaters" :key="skater.id">
                 <div
-                  v-if="isCheckInMode || latestSession.skaterAttendance[skater.id]"
+                  v-if="
+                    isCheckInMode || latestSession.skaterAttendance[skater.id]
+                  "
                   class="skater-status-cell interactive"
-                  :class="{ present: latestSession.skaterAttendance[skater.id] }"
+                  :class="{
+                    present: latestSession.skaterAttendance[skater.id],
+                  }"
                   @click="isCheckInMode ? toggleSkaterCheckIn(skater.id) : null"
                   :title="isCheckInMode ? 'Click to toggle attendance' : ''"
                 >
@@ -794,11 +856,20 @@ function exportAttendanceToCSV() {
           </div>
         </div>
         <div class="roster-grid">
-          <div v-for="skater in skaters" :key="skater.id" class="skater-card card" :class="{ 'skater-inactive': skater.active === false }">
+          <div
+            v-for="skater in skaters"
+            :key="skater.id"
+            class="skater-card card"
+            :class="{ 'skater-inactive': skater.active === false }"
+          >
             <div class="skater-card-header">
               <div class="flex items-center gap-sm">
                 <div class="skater-number-badge">{{ skater.number }}</div>
-                <span v-if="skater.active === false" class="badge badge-danger btn-xs">Inactive</span>
+                <span
+                  v-if="skater.active === false"
+                  class="badge badge-danger btn-xs"
+                  >Inactive</span
+                >
               </div>
               <div class="flex gap-sm">
                 <button
@@ -838,7 +909,10 @@ function exportAttendanceToCSV() {
 
         <div class="card max-w-md">
           <h3 class="mb-lg">Cloud Synchronization</h3>
-          <p class="mb-lg color-tertiary">Connect to a remote CouchDB instance to synchronize your data across devices.</p>
+          <p class="mb-lg color-tertiary">
+            Connect to a remote CouchDB instance to synchronize your data across
+            devices.
+          </p>
 
           <div class="input-group">
             <label>CouchDB URL</label>
@@ -852,37 +926,59 @@ function exportAttendanceToCSV() {
               autocomplete="off"
               spellcheck="false"
             />
-            <p class="text-xs color-tertiary mt-xs">Include credentials if your database is protected.</p>
+            <p class="text-xs color-tertiary mt-xs">
+              Include credentials if your database is protected.
+            </p>
           </div>
 
-          <div class="mt-xl p-md rounded-md bg-tertiary flex items-center justify-between">
+          <div
+            class="mt-xl p-md rounded-md bg-tertiary flex items-center justify-between"
+          >
             <div class="flex items-center gap-md">
               <div :class="['status-dot-large', syncStatus]"></div>
               <div>
                 <div class="font-bold uppercase text-xs">Sync Status</div>
                 <div class="text-sm">
-                  {{ syncStatus === 'syncing' ? 'Active' : syncStatus === 'paused' ? 'Paused (Retrying)' : syncStatus === 'error' ? 'Connection Error' : 'Not Connected' }}
+                  {{
+                    syncStatus === "syncing"
+                      ? "Active"
+                      : syncStatus === "paused"
+                        ? "Paused (Retrying)"
+                        : syncStatus === "error"
+                          ? "Connection Error"
+                          : "Not Connected"
+                  }}
                 </div>
               </div>
             </div>
-            <button class="btn btn-ghost btn-xs" @click="setupSync">Retry Connection</button>
+            <button class="btn btn-ghost btn-xs" @click="setupSync">
+              Retry Connection
+            </button>
           </div>
 
-          <div v-if="syncError" class="mt-md p-md bg-danger-soft border-danger rounded-md text-sm text-danger">
+          <div
+            v-if="syncError"
+            class="mt-md p-md bg-danger-soft border-danger rounded-md text-sm text-danger"
+          >
             <strong>Error:</strong> {{ syncError }}
           </div>
         </div>
 
         <div class="card mt-xl max-w-md">
           <h3 class="mb-lg">Data Management</h3>
-          <p class="mb-lg color-tertiary">Manage your local database instance.</p>
+          <p class="mb-lg color-tertiary">
+            Manage your local database instance.
+          </p>
           <div class="flex gap-md">
-            <button class="btn btn-ghost" @click="exportSkatersToCSV">Backup Roster (CSV)</button>
-            <button class="btn btn-ghost" @click="exportAttendanceToCSV">Backup Attendance (CSV)</button>
+            <button class="btn btn-ghost" @click="exportSkatersToCSV">
+              Backup Roster (CSV)
+            </button>
+            <button class="btn btn-ghost" @click="exportAttendanceToCSV">
+              Backup Attendance (CSV)
+            </button>
           </div>
         </div>
       </div>
-
     </div>
 
     <!-- Modals (Add Person) -->
@@ -932,8 +1028,15 @@ function exportAttendanceToCSV() {
         <div v-if="showAddPersonModal === 'coach'" class="input-group">
           <input v-model="newCoach.role" type="text" />
         </div>
-        <div v-if="showAddPersonModal === 'skater'" class="check-item mb-lg" @click="newSkater.active = !newSkater.active">
-          <div class="checkbox" :class="{ checked: newSkater.active !== false }"></div>
+        <div
+          v-if="showAddPersonModal === 'skater'"
+          class="check-item mb-lg"
+          @click="newSkater.active = !newSkater.active"
+        >
+          <div
+            class="checkbox"
+            :class="{ checked: newSkater.active !== false }"
+          ></div>
           <span>Active (Shows on Sign-in List)</span>
         </div>
         <div class="modal-actions">
@@ -995,8 +1098,19 @@ function exportAttendanceToCSV() {
           </div>
           <div class="checklist-section">
             <h4>Skaters</h4>
-            <div v-for="skater in activeSkaters" :key="skater.id" class="check-item" @click="currentSkaterAttendance[skater.id] = !currentSkaterAttendance[skater.id]">
-              <div class="checkbox" :class="{ checked: currentSkaterAttendance[skater.id] }"></div>
+            <div
+              v-for="skater in activeSkaters"
+              :key="skater.id"
+              class="check-item"
+              @click="
+                currentSkaterAttendance[skater.id] =
+                  !currentSkaterAttendance[skater.id]
+              "
+            >
+              <div
+                class="checkbox"
+                :class="{ checked: currentSkaterAttendance[skater.id] }"
+              ></div>
               <span>{{ skater.derbyName }}</span>
             </div>
           </div>
@@ -1036,8 +1150,14 @@ function exportAttendanceToCSV() {
           <label>Guardian Phone</label>
           <input v-model="editSkaterForm.guardianPhone" type="text" />
         </div>
-        <div class="check-item mb-lg" @click="editSkaterForm.active = !editSkaterForm.active">
-          <div class="checkbox" :class="{ checked: editSkaterForm.active !== false }"></div>
+        <div
+          class="check-item mb-lg"
+          @click="editSkaterForm.active = !editSkaterForm.active"
+        >
+          <div
+            class="checkbox"
+            :class="{ checked: editSkaterForm.active !== false }"
+          ></div>
           <span>Active (Shows on Sign-in List)</span>
         </div>
 
@@ -1490,13 +1610,27 @@ function exportAttendanceToCSV() {
   border-bottom: none;
 }
 
-.max-w-md { max-width: 600px; }
-.bg-danger-soft { background: hsla(0, 84%, 60%, 0.1); }
-.border-danger { border: 1px solid var(--danger); }
-.rounded-md { border-radius: var(--radius-md); }
-.font-bold { font-weight: 700; }
-.text-sm { font-size: 0.9rem; }
-.mt-xs { margin-top: 4px; }
+.max-w-md {
+  max-width: 600px;
+}
+.bg-danger-soft {
+  background: hsla(0, 84%, 60%, 0.1);
+}
+.border-danger {
+  border: 1px solid var(--danger);
+}
+.rounded-md {
+  border-radius: var(--radius-md);
+}
+.font-bold {
+  font-weight: 700;
+}
+.text-sm {
+  font-size: 0.9rem;
+}
+.mt-xs {
+  margin-top: 4px;
+}
 
 .status-dot-large {
   width: 12px;
@@ -1515,9 +1649,15 @@ function exportAttendanceToCSV() {
 }
 
 @keyframes pulse-sync {
-  0% { opacity: 1; }
-  50% { opacity: 0.4; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 .skater-inactive {

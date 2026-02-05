@@ -9,9 +9,9 @@ repos:
 
   - repo: local
     hooks:
-      - id: type-check
-        name: type-check
-        entry: bun run type-check
+      - id: sury
+        name: sury
+        entry: bun run sury
         language: system
         pass_filenames: false
         always_run: true
@@ -20,6 +20,5 @@ repos:
         name: lint
         entry: bunx prettier --write
         language: system
-        types_members: [file]
         types: [text]
         files: \.(js|ts|vue|css|md|json)$

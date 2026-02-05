@@ -26,19 +26,19 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 ## Project Setup
 
 ```sh
-npm install
+bun install
 ```
 
 ### Compile and Hot-Reload for Development
 
 ```sh
-npm run dev
+bun run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+### Sury, Compile and Minify for Production
 
 ```sh
-npm run build
+bun run build
 ```
 
 ## Cloud Synchronization
@@ -64,6 +64,7 @@ SLOTH supports bi-directional synchronization with CouchDB-compatible databases.
      - Example: `https://apikey:abc123xyz@a1b2c3d4.cloudantnosqldb.appdomain.cloud/derby_attendance`
 
 ### Troubleshooting Sync
+
 - Ensure the URL starts with `https://`.
 - Check browser console for CORS errors.
 - Verify the database name exists on the remote server.

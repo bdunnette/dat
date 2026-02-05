@@ -1,0 +1,15 @@
+{
+  "instructions": [
+    "Use the 'sury' script for type checking (formerly 'type-check').",
+    "This is a Vue 3 project using Vite and TypeScript.",
+    "Data persistence is handled by PouchDB with CouchDB synchronization support.",
+    "Styling is done with vanilla CSS in 'src/assets/main.css'.",
+    "Use 'bun' instead of 'npm' for all commands.",
+    "Pre-commit hooks are managed by 'prek' using '.pre-commit-config.yaml'."
+  ],
+  "tool_preferences": {
+    "run_command": "preferred for build and sync operations",
+    "read_url_content": "use for documentation and reference",
+    "browser_subagent": "use primarily for visual verification of UI changes"
+  }
+}

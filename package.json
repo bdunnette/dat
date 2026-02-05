@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "run-p type-check \"build-only {@}\" --",
+    "build": "run-p sury \"build-only {@}\" --",
     "preview": "vite preview",
     "build-only": "vite build",
-    "type-check": "vue-tsc --build",
+    "sury": "vue-tsc --build",
     "predeploy": "bun run build",
     "deploy": "gh-pages -d dist",
     "pre-commit": "prek run --all-files"
@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@j178/prek": "^0.3.1",
+    "@sury/sury": "npm:@jsr/sury__sury@^11.0.0-alpha.4",
     "@tsconfig/node24": "^24.0.4",
     "@types/node": "^24.10.9",
     "@vitejs/plugin-vue": "^6.0.3",
