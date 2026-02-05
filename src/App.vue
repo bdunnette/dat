@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import PouchDB from 'pouchdb'
 
 // Solve the constructor/ESM mismatch
@@ -91,9 +91,10 @@ const editingCoach = ref<Coach | null>(null)
 const showNewSessionModal = ref(false)
 const isCheckInMode = ref(false)
 const couchDbUrl = ref('')
-const syncStatus = ref<'disconnected' | 'syncing' | 'error'>('disconnected')
+const syncStatus = ref<'disconnected' | 'syncing' | 'paused' | 'error'>('disconnected')
 const syncError = ref('')
 let syncHandler: any = null
+let remoteDB: any = null
 const getToday = () => new Date().toISOString().slice(0, 10)
 
 // Forms
@@ -157,9 +158,7 @@ async function loadData() {
     skaters.value = result.skaters || []
     coaches.value = result.coaches || []
     sessions.value = result.sessions || []
-    if (result.couchDbUrl) {
-      couchDbUrl.value = result.couchDbUrl
-    }
+    // Do not load couchDbUrl to avoid exposing stored credentials
   } catch (err: any) {
     if (err.status !== 404) console.error('Load failed:', err)
   }
@@ -170,6 +169,11 @@ function setupSync() {
     syncHandler.cancel()
     syncHandler = null
   }
+  
+  if (remoteDB) {
+    remoteDB.close()
+    remoteDB = null
+  }
 
   if (!couchDbUrl.value) {
     syncStatus.value = 'disconnected'
@@ -177,7 +181,7 @@ function setupSync() {
   }
 
   try {
-    const remoteDB = new ( (PouchDB as any).default || PouchDB )(couchDbUrl.value)
+    remoteDB = new ( (PouchDB as any).default || PouchDB )(couchDbUrl.value)
     syncStatus.value = 'syncing'
     syncHandler = db.sync(remoteDB, {
       live: true,
@@ -185,8 +189,17 @@ function setupSync() {
     })
     .on('change', (info: any) => {
       if (info.direction === 'pull') {
-        loadData()
+        const docs = info.change && info.change.docs
+        if (Array.isArray(docs) && docs.some((doc: any) => doc && doc._id === 'app_state')) {
+          loadData()
+        }
       }
+    })
+    .on('paused', () => {
+      syncStatus.value = 'paused'
+    })
+    .on('active', () => {
+      syncStatus.value = 'syncing'
     })
     .on('error', (err: any) => {
       syncStatus.value = 'error'
@@ -216,7 +229,7 @@ async function persistData() {
     doc.skaters = JSON.parse(JSON.stringify(skaters.value))
     doc.coaches = JSON.parse(JSON.stringify(coaches.value))
     doc.sessions = JSON.parse(JSON.stringify(sessions.value))
-    doc.couchDbUrl = couchDbUrl.value
+    // Intentionally do not persist couchDbUrl to avoid storing credentials in plaintext
     await db.put(doc)
   } catch (err) {
     console.error('Save failed:', err)
@@ -230,7 +243,16 @@ onMounted(async () => {
   }
 })
 
-watch([skaters, coaches, sessions, couchDbUrl], () => {
+onBeforeUnmount(() => {
+  if (syncHandler) {
+    syncHandler.cancel()
+  }
+  if (remoteDB) {
+    remoteDB.close()
+  }
+})
+
+watch([skaters, coaches, sessions], () => {
   persistData()
 }, { deep: true })
 
@@ -562,9 +584,13 @@ function exportAttendanceToCSV() {
             <label>CouchDB URL</label>
             <input 
               v-model="couchDbUrl" 
-              type="text" 
+              type="password" 
               placeholder="https://user:pass@your-couchdb-host/database"
               @change="setupSync"
+              pattern="https://.+"
+              title="Please enter a valid HTTPS CouchDB URL, e.g. https://user:pass@your-couchdb-host/database"
+              autocomplete="off"
+              spellcheck="false"
             />
             <p class="text-xs color-tertiary mt-xs">Include credentials if your database is protected.</p>
           </div>
@@ -575,7 +601,7 @@ function exportAttendanceToCSV() {
               <div>
                 <div class="font-bold uppercase text-xs">Sync Status</div>
                 <div class="text-sm">
-                  {{ syncStatus === 'syncing' ? 'Active' : syncStatus === 'error' ? 'Connection Error' : 'Not Connected' }}
+                  {{ syncStatus === 'syncing' ? 'Active' : syncStatus === 'paused' ? 'Paused (Retrying)' : syncStatus === 'error' ? 'Connection Error' : 'Not Connected' }}
                 </div>
               </div>
             </div>
@@ -620,10 +646,11 @@ function exportAttendanceToCSV() {
           <input v-model="(showAddPersonModal === 'skater' ? newSkater : newCoach).number" type="text" />
         </div>
         <div v-if="showAddPersonModal === 'coach'" class="input-group">
+          <label>Role</label>
           <input v-model="newCoach.role" type="text" />
         </div>
         <div v-if="showAddPersonModal === 'skater'" class="check-item mb-lg" @click="newSkater.active = !newSkater.active">
-          <div class="checkbox" :class="{ checked: newSkater.active }"></div>
+          <div class="checkbox" :class="{ checked: newSkater.active !== false }"></div>
           <span>Active (Shows on Sign-in List)</span>
         </div>
         <div class="modal-actions">
@@ -693,7 +720,7 @@ function exportAttendanceToCSV() {
           <input v-model="editSkaterForm.guardianPhone" type="text" />
         </div>
         <div class="check-item mb-lg" @click="editSkaterForm.active = !editSkaterForm.active">
-          <div class="checkbox" :class="{ checked: editSkaterForm.active }"></div>
+          <div class="checkbox" :class="{ checked: editSkaterForm.active !== false }"></div>
           <span>Active (Shows on Sign-in List)</span>
         </div>
 
