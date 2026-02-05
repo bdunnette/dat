@@ -169,7 +169,6 @@ function setupSync() {
     syncHandler.cancel()
     syncHandler = null
   }
-  
   if (remoteDB) {
     remoteDB.close()
     remoteDB = null
