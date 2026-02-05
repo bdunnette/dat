@@ -43,7 +43,7 @@ npm run build
 
 ## Cloud Synchronization
 
-derby-attendance supports bi-directional synchronization with CouchDB-compatible databases.
+SLOTH supports bi-directional synchronization with CouchDB-compatible databases.
 
 ### Syncing with IBM Cloudant
 

@@ -930,7 +930,6 @@ function exportAttendanceToCSV() {
           />
         </div>
         <div v-if="showAddPersonModal === 'coach'" class="input-group">
-          <label>Role</label>
           <input v-model="newCoach.role" type="text" />
         </div>
         <div v-if="showAddPersonModal === 'skater'" class="check-item mb-lg" @click="newSkater.active = !newSkater.active">
