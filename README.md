@@ -49,10 +49,10 @@ derby-attendance supports bi-directional synchronization with CouchDB-compatible
 
 1. **Create a Cloudant Instance**: Log in to your IBM Cloud account and create a Cloudant database.
 2. **Create a Database**: In the Cloudant dashboard, create a new database (e.g., `derby_attendance`).
-3. **Configure IAM API Key**: 
+3. **Configure IAM API Key**:
    - Go to **Service credentials** and create a new credential.
    - Note the `apikey` and `url`.
-4. **CORS Settings**: 
+4. **CORS Settings**:
    - **Important**: You must enable CORS in the Cloudant dashboard to allow your web app to connect.
    - For local development/testing only, you may temporarily set CORS to `Allow all domains (*)`. **Never use `Allow all domains (*)` in production.**
    - For staging/production, configure CORS to allow only your specific app origin(s), for example `https://your-app.example.com` (and any other trusted deployment URLs), instead of using `*`.
