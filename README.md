@@ -49,13 +49,13 @@ SLOTH supports bi-directional synchronization with CouchDB-compatible databases.
 
 1. **Create a Cloudant Instance**: Log in to your IBM Cloud account and create a Cloudant database.
 2. **Create a Database**: In the Cloudant dashboard, create a new database (e.g., `derby_attendance`).
-3. **Configure IAM API Key**: 
+3. **Configure IAM API Key**:
    - Go to **Service credentials** and create a new credential.
    - Note the `apikey` and `url`.
-4. **CORS Settings**: 
+4. **CORS Settings**:
    - **Important**: You must enable CORS in the Cloudant dashboard to allow your web app to connect.
    - Set CORS to `Allow all domains (*)` for testing, or specify your deployment URL.
-5. **Connection URL**: 
+5. **Connection URL**:
    - Use the following format in the SLOTH Settings view:
      `https://apikey:{YOUR_API_KEY}@{YOUR_HOST_URL}/{DATABASE_NAME}`
    - Example: `https://apikey:abc123xyz@a1b2c3d4.cloudantnosqldb.appdomain.cloud/derby_attendance`

@@ -634,9 +634,9 @@ function exportAttendanceToCSV() {
 
             <div v-if="latestSession" class="skater-attendance-grid">
               <template v-for="skater in activeSkaters" :key="skater.id">
-                <div 
+                <div
                   v-if="isCheckInMode || latestSession.skaterAttendance[skater.id]"
-                  class="skater-status-cell interactive" 
+                  class="skater-status-cell interactive"
                   :class="{ present: latestSession.skaterAttendance[skater.id] }"
                   @click="isCheckInMode ? toggleSkaterCheckIn(skater.id) : null"
                   :title="isCheckInMode ? 'Click to toggle attendance' : ''"
@@ -814,16 +814,16 @@ function exportAttendanceToCSV() {
         <div class="view-header">
           <h2>⚙️ Application Settings</h2>
         </div>
-        
+
         <div class="card max-w-md">
           <h3 class="mb-lg">Cloud Synchronization</h3>
           <p class="mb-lg color-tertiary">Connect to a remote CouchDB instance to synchronize your data across devices.</p>
-          
+
           <div class="input-group">
             <label>CouchDB URL</label>
-            <input 
-              v-model="couchDbUrl" 
-              type="text" 
+            <input
+              v-model="couchDbUrl"
+              type="text"
               placeholder="https://user:pass@your-couchdb-host/database"
               @change="setupSync"
             />
@@ -842,7 +842,7 @@ function exportAttendanceToCSV() {
             </div>
             <button class="btn btn-ghost btn-xs" @click="setupSync">Retry Connection</button>
           </div>
-          
+
           <div v-if="syncError" class="mt-md p-md bg-danger-soft border-danger rounded-md text-sm text-danger">
             <strong>Error:</strong> {{ syncError }}
           </div>
