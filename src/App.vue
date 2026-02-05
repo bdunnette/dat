@@ -842,9 +842,9 @@ function exportAttendanceToCSV() {
 
           <div class="input-group">
             <label>CouchDB URL</label>
-            <input 
-              v-model="couchDbUrl" 
-              type="password" 
+            <input
+              v-model="couchDbUrl"
+              type="password"
               placeholder="https://user:pass@your-couchdb-host/database"
               @change="setupSync"
               pattern="https://.+"
