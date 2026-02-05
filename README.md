@@ -54,11 +54,14 @@ SLOTH supports bi-directional synchronization with CouchDB-compatible databases.
    - Note the `apikey` and `url`.
 4. **CORS Settings**:
    - **Important**: You must enable CORS in the Cloudant dashboard to allow your web app to connect.
-   - Set CORS to `Allow all domains (*)` for testing, or specify your deployment URL.
+   - For local development/testing only, you may temporarily set CORS to `Allow all domains (*)`. **Never use `Allow all domains (*)` in production.**
+   - For staging/production, configure CORS to allow only your specific app origin(s), for example `https://your-app.example.com` (and any other trusted deployment URLs), instead of using `*`.
 5. **Connection URL**:
-   - Use the following format in the SLOTH Settings view:
-     `https://apikey:{YOUR_API_KEY}@{YOUR_HOST_URL}/{DATABASE_NAME}`
-   - Example: `https://apikey:abc123xyz@a1b2c3d4.cloudantnosqldb.appdomain.cloud/derby_attendance`
+   - **Recommended (secure)**: Configure the Cloudant connection URL on a backend service or proxy that holds the IAM `apikey` and exposes only the necessary endpoints to the browser. Do **not** expose long‑lived or high‑privilege service credentials directly to clients.
+   - **Direct browser configuration (for trusted/demo use only)**: If you choose to enter a URL in the derby-attendance Settings view, be aware that this URL (including any `apikey`) is fully visible to any user of the app via browser devtools or network inspection.
+     - Only use a highly scoped, low‑privilege key (for example, read‑only access to a single database), never an administrator or account‑level key.
+     - Use the following format with such a limited key: `https://apikey:{YOUR_API_KEY}@{YOUR_HOST_URL}/{DATABASE_NAME}`
+     - Example: `https://apikey:abc123xyz@a1b2c3d4.cloudantnosqldb.appdomain.cloud/derby_attendance`
 
 ### Troubleshooting Sync
 - Ensure the URL starts with `https://`.
